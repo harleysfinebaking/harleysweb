@@ -132,7 +132,7 @@
 </div>
 
 <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxfSgNGncypcjl3n3L_BVnhmeRyPemTg_BiAeHDoD589Bn4lii3lDIyLrJ1jDw09OxsWA/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGvFHZiZ1VsS02n_iuPBfX5MoHmD5IxJq81ulqyKtVaNLalsy0FgcOhcA2ucZPalbrNA/exec';
     let excelData = { items: [], address: [], airportfssai: [], nonfssai:[], airportcontinental:[], intercity: [], delhiFssai: [] };
     let cleanedItemsCache = [];
     let allItemElements = [];
@@ -208,6 +208,7 @@
             excelData.airportcontinental = data.airportcontinental || [];
             excelData.intercity = data.intercity || [];
             excelData.delhifssai = data.delhiFssai || [];
+            excelData.kompallyfssai = data.kompallyFssai || [];
             document.getElementById('formSection').style.display = 'block';
             showStatus(`Loaded data from sheets`, 'success');
             setupLabelTypeHandler();
@@ -1311,8 +1312,7 @@
             case 'nonfssai': 
                 console.log('[generateLabels] Calling generateNonFssaiLabels()');
                 generateNonFssaiLabels();
-                break; 
-            console.log(nonfssai);
+                break;
             case 'airportContinental': generateAirportContinentalLabels(); break;
             case 'intercity': generateIntercityLabels(); break;
             default: showStatus('Please select a label type first', 'error');
@@ -1334,11 +1334,7 @@
                 cleanedItemsCache = cleanItemsData(excelData.intercity);
                 populateDetailedItemsQuantities();
             }
-            
-            // Set batch no requirement based on type
-            if (currentLabelType === 'fssai-labels') {
-                document.getElementById('batchNoInput').required = true;
-            }
+            // Batch No is per item now and is checked in validateBatchNo()
         });
 
         document.getElementById('citySelect').addEventListener('change', function() {
@@ -1348,6 +1344,9 @@
                 if (this.value === 'NCR-DELHI') {
                 cleanedItemsCache = cleanItemsData(excelData.delhifssai);
                 showStatus('Loaded ' + cleanedItemsCache.length + ' Delhi Fssai Labels items', 'success');
+                } else if (this.value === 'Kompally') {
+                cleanedItemsCache = cleanItemsData(excelData.kompallyfssai);
+                showStatus('Loaded ' + cleanedItemsCache.length + ' Kompally Fssai Labels items', 'success');
                 } else {
                 loadFssaiLabelsItems(this.value);
                 }
