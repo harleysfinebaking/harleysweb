@@ -93,6 +93,7 @@
                     <option value="fssai-labels">Fssai Labels</option>
                     <option value="airportFssai">Airport Fssai Labels</option>
                     <option value="nonfssai">Non Fssai Labels</option>
+                    <option value="interstate">Interstate Labels</option>
                     <option value="airportContinental">Airport Continental</option>
                 </select>
             </div>
@@ -132,8 +133,8 @@
 </div>
 
 <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGvFHZiZ1VsS02n_iuPBfX5MoHmD5IxJq81ulqyKtVaNLalsy0FgcOhcA2ucZPalbrNA/exec';
-    let excelData = { items: [], address: [], airportfssai: [], nonfssai:[], airportcontinental:[], intercity: [], delhiFssai: [] };
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzmPr7cv9rxpUTPIrcYiBbS15KaOk4m--eoCJOqZNodGR-A5UqfbDf8FwNOkbwmYbFjCw/exec';
+    let excelData = { items: [], address: [], airportfssai: [], nonfssai:[], airportcontinental:[], interstate: [], delhiFssai: [] };
     let cleanedItemsCache = [];
     let allItemElements = [];
     let itemQuantities = {};
@@ -206,7 +207,7 @@
             excelData.airportfssai = data.airportfssai || [];
             excelData.nonfssai = data.nonfssai || [];
             excelData.airportcontinental = data.airportcontinental || [];
-            excelData.intercity = data.intercity || [];
+            excelData.interstate = data.interstate || [];
             excelData.delhifssai = data.delhiFssai || [];
             excelData.kompallyfssai = data.kompallyFssai || [];
             document.getElementById('formSection').style.display = 'block';
@@ -229,6 +230,12 @@
         cleanedItemsCache = cleanItemsData(excelData.nonfssai);
         populateDetailedItemsQuantities();
         showStatus(`Loaded ${cleanedItemsCache.length} Non Fssai Labels items`, 'success');
+    }
+
+    function loadInterstateLabelsItems(city) {
+        cleanedItemsCache = cleanItemsData(excelData.interstate);
+        populateDetailedItemsQuantities();
+        showStatus(`Loaded ${cleanedItemsCache.length} Interstate Labels items`, 'success');
     }
 
     function escapeHtml(value) {
@@ -333,7 +340,7 @@
 
             const shelfLifeDisplay = item.ShelfLife || 'NA';
             const batchValue = escapeHtml(getItemBatch(index));
-            const flavorInputHtml = currentLabelType === 'nonfssai' && isFlavorRequired(item)
+            const flavorInputHtml = (currentLabelType === 'nonfssai' || currentLabelType === 'interstate') && isFlavorRequired(item)
                 ? `<input type="text" class="item-flavor-inline" data-index="${index}" maxlength="20" value="${escapeHtml(getItemFlavor(index))}" placeholder="Flavor" oninput="syncItemFlavor(${index}, this.value)" title="Flavor is mandatory for this item when quantity is set">`
                 : '';
             if (currentLabelType === 'intercity') {
@@ -720,7 +727,7 @@
         return html;
     }
 
-    function generateNonFssaiLabels(){
+    function generateNonFssaiLabels(labelName = 'Non Fssai'){
         const totalLabels = Object.values(itemQuantities)
             .reduce((sum, qty) => sum + (qty || 0), 0);
 
@@ -786,7 +793,7 @@
             <!DOCTYPE html>
             <html>
             <head>
-            <title>Non Fssai Labels</title>
+            <title>${labelName} Labels</title>
             <style>
             * { box-sizing: border-box; }
 
@@ -857,7 +864,7 @@
         win.document.close();
 
         showStatus(
-            'Preview opened. ' + labels.length + ' Non Fssai labels generated.',
+            'Preview opened. ' + labels.length + ' ' + labelName + ' labels generated.',
             'success'
         );
     }
@@ -1313,6 +1320,7 @@
                 console.log('[generateLabels] Calling generateNonFssaiLabels()');
                 generateNonFssaiLabels();
                 break;
+            case 'interstate': generateNonFssaiLabels('Interstate'); break;
             case 'airportContinental': generateAirportContinentalLabels(); break;
             case 'intercity': generateIntercityLabels(); break;
             default: showStatus('Please select a label type first', 'error');
@@ -1327,7 +1335,7 @@
             currentLabelType = this.value;
             cityGroup.style.display = 'none'; // Reset required
             
-            if (currentLabelType === 'fssai-labels' || currentLabelType === 'airportFssai' || currentLabelType === 'airportContinental' || currentLabelType === 'nonfssai') {
+            if (currentLabelType === 'fssai-labels' || currentLabelType === 'airportFssai' || currentLabelType === 'airportContinental' || currentLabelType === 'nonfssai' || currentLabelType === 'interstate') {
                 cityGroup.style.display = 'block';
                 populateCities();
             } else if (currentLabelType === 'intercity') {
@@ -1360,6 +1368,8 @@
             } else if (selectedType === 'nonfssai') {
                 console.log('Non-FSSAI Loading items');
                 loadNonFssaiLabelsItems(this.value);
+            } else if (selectedType === 'interstate') {
+                loadInterstateLabelsItems(this.value);
             }
         });
     }
