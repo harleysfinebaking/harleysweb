@@ -841,6 +841,7 @@
                     labels.push({
                         ItemName: item.ItemName || 'NA',
                         Category: item.Category || 'NA',
+                        MFGDate: formatExcelDate(mfgDate),
                         UseByDate: formatExcelDate(useBy),
                         FSSAI: addressInfo.FSSAI || 'NA',
                         BatchNo: getItemBatch(parseInt(i, 10)) || '',
@@ -920,10 +921,13 @@
                 <div class="label">
                     <div>HARLEYS INDIA PVT LTD</div>
                     <div class="item-name-line"><span>${l.ItemName}${l.Flavor ? ` (${l.Flavor})` : ''}</span></div>
+                    <div>MFG Date: ${l.MFGDate}</div>
                     <div>Best By: ${l.UseByDate}</div>
                     ${l.BatchNo ? `<div>Batch No: ${l.BatchNo}</div>` : ''}
                     <div>FSSAI: ${l.FSSAI}</div>
-                    <div>CATEGORY: ${l.Category}</div>
+                    ${labelName === 'Non Fssai'
+                        ? `<div>Categ: ${l.Category}${l.Remarks ? `; ${l.Remarks}` : ''}</div>`
+                        : `<div>CATEGORY: ${l.Category}</div>`}
                     ${labelName === 'Interstate' ? `<div>Interstate${l.Remarks ? `; ${l.Remarks}` : ''}</div>` : ''}
                 </div>
                 `).join('')}
