@@ -501,7 +501,7 @@
                 const mfgDate = new Date(mfgDateInput);
                 const shelfLifeDays = parseInt(item.ShelfLife) || 0;
                 const useByDate = new Date(mfgDate);
-                useByDate.setDate(useByDate.getDate() + shelfLifeDays);
+                useByDate.setDate(useByDate.getDate() + Math.max(shelfLifeDays - 1, 0)); // MFG date counts as day 1
 
                 const mfgDateFormatted = formatExcelDate(mfgDate);
                 const useByDateFormatted = formatExcelDate(useByDate);
@@ -668,7 +668,7 @@
                 const mfgDate = new Date(mfgDateInput);
                 const shelfLifeDays = parseInt(item.ShelfLife) || 0;
                 const useByDate = new Date(mfgDate);
-                useByDate.setDate(useByDate.getDate() + shelfLifeDays);
+                useByDate.setDate(useByDate.getDate() + Math.max(shelfLifeDays - 1, 0)); // MFG date counts as day 1
 
                 const mfgDateFormatted = formatExcelDate(mfgDate);
                 const useByDateFormatted = formatExcelDate(useByDate);
@@ -835,13 +835,24 @@
             if (qty > 0) {
                 const item = cleanedItemsCache[i];
                 const useBy = new Date(mfgDate);
-                useBy.setDate(useBy.getDate() + (item.ShelfLife || 0));
+                useBy.setDate(useBy.getDate() + Math.max((item.ShelfLife || 0) - 1, 0)); // MFG date counts as day 1
+
+                // Sell By = MFG Date + Sell By days, counting the MFG date as day 1
+                const sellByRaw = item['Sell By'] ?? item['SellBy'] ?? item['Sell by'] ?? item['Sell By (days)'] ?? '';
+                const sellByDays = parseInt(sellByRaw, 10);
+                let sellByFormatted = '';
+                if (!isNaN(sellByDays) && sellByDays > 0) {
+                    const sellBy = new Date(mfgDate);
+                    sellBy.setDate(sellBy.getDate() + sellByDays - 1);
+                    sellByFormatted = formatExcelDate(sellBy);
+                }
 
                 for (let j = 0; j < qty; j++) {
                     labels.push({
                         ItemName: item.ItemName || 'NA',
                         Category: item.Category || 'NA',
                         MFGDate: formatExcelDate(mfgDate),
+                        SellByDate: sellByFormatted,
                         UseByDate: formatExcelDate(useBy),
                         FSSAI: addressInfo.FSSAI || 'NA',
                         BatchNo: getItemBatch(parseInt(i, 10)) || '',
@@ -922,6 +933,7 @@
                     <div>HARLEYS INDIA PVT LTD</div>
                     <div class="item-name-line"><span>${l.ItemName}${l.Flavor ? ` (${l.Flavor})` : ''}</span></div>
                     <div>MFG Date: ${l.MFGDate}</div>
+                    ${l.SellByDate ? `<div>Sell By: ${l.SellByDate}</div>` : ''}
                     <div>Best By: ${l.UseByDate}</div>
                     ${l.BatchNo ? `<div>Batch No: ${l.BatchNo}</div>` : ''}
                     <div>FSSAI: ${l.FSSAI}</div>
@@ -1079,7 +1091,7 @@
             if (qty > 0) {
                 const item = cleanedItemsCache[i];
                 const useBy = new Date(mfgDate);
-                useBy.setDate(useBy.getDate() + (item.ShelfLife || 0));
+                useBy.setDate(useBy.getDate() + Math.max((item.ShelfLife || 0) - 1, 0)); // MFG date counts as day 1
 
                 for (let j = 0; j < qty; j++) {
                     labels.push({
